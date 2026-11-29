@@ -30,7 +30,7 @@ export const CATEGORIES = Array.from(new Set(PRODUCTS.map((p) => p.category)));
 export const getProduct = (id: string) => PRODUCTS.find((p) => p.id === id);
 
 export const formatSAR = (n: number) =>
-  `${n.toLocaleString("ar-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س`;
+  `${Math.round(n).toLocaleString("ar-SA", { minimumFractionDigits: 0, maximumFractionDigits: 0 })} ر.س`;
 
 export const SHIPPING_FEE = 30;
 export const FREE_SHIPPING_MIN = 300;
@@ -67,12 +67,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (ready) localStorage.setItem("cart", JSON.stringify(lines));
   }, [lines, ready]);
-  const add = (id: string, qty = 1) =>
+  const sanitizeQty = (qty: number) => Math.max(1, Math.trunc(Number.isFinite(qty) ? qty : 1));
+  const add = (id: string, qty = 1) => {
+    const q = sanitizeQty(qty);
     setLines((l) =>
-      l.some((x) => x.id === id) ? l.map((x) => (x.id === id ? { ...x, qty: x.qty + qty } : x)) : [...l, { id, qty }],
+      l.some((x) => x.id === id)
+        ? l.map((x) => (x.id === id ? { ...x, qty: x.qty + q } : x))
+        : [...l, { id, qty: q }],
     );
+  };
   const setQty = (id: string, qty: number) =>
-    setLines((l) => l.map((x) => (x.id === id ? { ...x, qty: Math.max(1, qty) } : x)));
+    setLines((l) => l.map((x) => (x.id === id ? { ...x, qty: sanitizeQty(qty) } : x)));
   const remove = (id: string) => setLines((l) => l.filter((x) => x.id !== id));
   const clear = () => setLines([]);
   const count = lines.reduce((s, x) => s + x.qty, 0);

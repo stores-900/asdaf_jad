@@ -43,7 +43,7 @@ function CartPage() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{p.title}</p>
                   <p className="text-sm text-muted-foreground">{formatSAR(p.price)}</p>
-                  <input type="number" min={1} value={l.qty} aria-label="الكمية" onChange={(e) => setQty(l.id, Number(e.target.value))} className="mt-2 w-20 rounded border px-2 py-1" />
+                  <input type="number" min={1} step={1} value={l.qty} aria-label="الكمية" onChange={(e) => setQty(l.id, Number(e.target.value))} className="mt-2 w-20 rounded border px-2 py-1" />
                 </div>
                 <button aria-label="حذف" onClick={() => remove(l.id)}><Trash2 className="size-5 text-destructive" /></button>
               </li>
